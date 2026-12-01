@@ -4,6 +4,7 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.Creeper;
 import org.bukkit.entity.Enderman;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -205,6 +206,25 @@ public final class PaperAcceptance extends JavaPlugin {
         return event.isCancelled();
     }
 
+    private void checkCreeperCropProtection(World world) {
+        Block protectedSoil = world.getBlockAt(-1, 100, -1);
+        Block unclaimedSoil = protectedSoil.getRelative(BlockFace.EAST);
+        Block protectedCrop = protectedSoil.getRelative(BlockFace.UP);
+        Block unclaimedCrop = unclaimedSoil.getRelative(BlockFace.UP);
+        for (Block soil : List.of(protectedSoil, unclaimedSoil)) {
+            soil.setType(Material.FARMLAND);
+            soil.getRelative(BlockFace.UP).setType(Material.CARROTS);
+        }
+
+        Creeper creeper = world.spawn(unclaimedCrop.getLocation().add(0.25, 0, 0.5), Creeper.class);
+        creeper.explode();
+
+        check(protectedSoil.getType() == Material.FARMLAND, "creeper blast leaves plot farmland intact");
+        check(protectedCrop.getType() == Material.CARROTS, "creeper blast leaves plot carrots intact");
+        check(unclaimedSoil.getType().isAir() && unclaimedCrop.getType().isAir(),
+            "same creeper blast destroys unclaimed farmland and carrots");
+    }
+
     private void checkOtherMobBlockChanges(World world, DatabaseHandler db) {
         Block inside = world.getBlockAt(-1, 100, -1);
         Block outside = inside.getRelative(BlockFace.EAST);
@@ -305,6 +325,7 @@ public final class PaperAcceptance extends JavaPlugin {
         checkBoneMeal(world, member, visitor);
         checkWitherBlockBreak(world, db);
         checkOtherMobBlockChanges(world, db);
+        checkCreeperCropProtection(world);
         Block source = world.getBlockAt(0,64,-1);
         BlockPistonExtendEvent piston = new BlockPistonExtendEvent(source.getRelative(BlockFace.EAST),List.of(source),BlockFace.WEST);
         getServer().getPluginManager().callEvent(piston);
