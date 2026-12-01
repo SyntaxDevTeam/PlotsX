@@ -120,12 +120,12 @@ The base commands `/plotsx`, `/ptx`, `/plot`, `/claim`, and `/unclaim` are exemp
 | `flow-damage` | Allows liquids to destroy vulnerable blocks. | NO |
 | `fire` | Blocks supported ignition, fire spread, and burn events. | YES |
 | `iceform-player` | Guests may freeze water using Frost Walker. | NO |
-| `iceform-world` | Allows natural creation and melting of ice or snow. | NO |
+| `iceform-world` | Allows natural ice or snow formation and melting, and snow trails left by snow golems. | NO |
 | `cant-grow` | Blocks plant growth. | YES |
 | `leaves-decay` | Blocks natural leaf decay. | YES |
-| `block-transform` | Blocks supported block transformations such as some spreading blocks. | YES |
+| `block-transform` | Blocks block changes, including endermen picking up and placing blocks and mobs trampling turtle eggs. | YES |
 | `fall` | Blocks supported changes caused by falling blocks. | YES |
-| `explosions` | Blocks terrain destruction by explosions and supported explosion events on the plot. | YES |
+| `explosions` | Blocks explosion damage and block destruction by explosions or the Wither. | YES |
 | `effects` | Blocks supported effects applied to players. | YES |
 | `conduit-effects` | Blocks conduit effects. | YES |
 | `weather` | Blocks lightning strikes and lightning ignition on the plot. | YES |

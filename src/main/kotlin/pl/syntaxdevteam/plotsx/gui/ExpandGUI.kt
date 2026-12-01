@@ -6,6 +6,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import pl.syntaxdevteam.plotsx.PlotsX
+import pl.syntaxdevteam.plotsx.compatibility.openTopInventory
 import pl.syntaxdevteam.plotsx.databases.ClassicExpansionTransaction
 import pl.syntaxdevteam.plotsx.databases.ChunkExpansionTransaction
 import pl.syntaxdevteam.plotsx.databases.ExpansionPurchaseService
@@ -80,7 +81,7 @@ class ExpandGUI(private val plugin: PlotsX, private val plotId: Int) : AbstractG
         if (submitted) return
         if (event.rawSlot == bordersIndex) {
             player.scheduler.run(plugin, {
-                if (player.openInventory.topInventory !== inventory || submitted) return@run
+                if (player.openTopInventory() !== inventory || submitted) return@run
                 val plot = plugin.cacheManager.getPlot(plotId) ?: return@run
                 player.closeInventory()
                 plugin.guiHandler.unregisterGui(player)
@@ -91,7 +92,7 @@ class ExpandGUI(private val plugin: PlotsX, private val plotId: Int) : AbstractG
         directions[event.rawSlot]?.let {
             direction = it
             player.scheduler.run(plugin, {
-                if (player.openInventory.topInventory === inventory && !submitted) open(player)
+                if (player.openTopInventory() === inventory && !submitted) open(player)
             }, null)
             return
         }

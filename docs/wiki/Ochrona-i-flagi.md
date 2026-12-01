@@ -124,12 +124,12 @@ Podstawowe komendy `/plotsx`, `/ptx`, `/plot`, `/claim` i `/unclaim` są wyjątk
 | `flow-damage` | Zezwolenie na niszczenie podatnych bloków przez płyny. | NIE |
 | `fire` | Blokada obsługiwanych zdarzeń zapłonu, rozchodzenia się ognia i spalania. | TAK |
 | `iceform-player` | Goście mogą zamrażać wodę efektem Mroźnego Piechura. | NIE |
-| `iceform-world` | Zezwolenie na naturalne tworzenie i topnienie lodu lub śniegu. | NIE |
+| `iceform-world` | Zezwolenie na naturalne tworzenie i topnienie lodu lub śniegu oraz na śnieg tworzony przez śnieżne golemy. | NIE |
 | `cant-grow` | Blokada wzrostu roślin. | TAK |
 | `leaves-decay` | Blokada naturalnego znikania liści. | TAK |
-| `block-transform` | Blokada obsługiwanych przemian bloków, np. rozprzestrzeniania się niektórych bloków. | TAK |
+| `block-transform` | Blokada zmian bloków, m.in. podnoszenia i odkładania ich przez endermany oraz deptania jaj żółwi przez moby. | TAK |
 | `fall` | Blokada zmian związanych ze spadającymi blokami. | TAK |
-| `explosions` | Blokada niszczenia terenu przez eksplozje i obsługiwanych eksplozji na działce. | TAK |
+| `explosions` | Blokada obrażeń od eksplozji oraz niszczenia bloków przez eksplozje i Withera. | TAK |
 | `effects` | Blokada obsługiwanych efektów nakładanych na graczy. | TAK |
 | `conduit-effects` | Blokada efektów przewodni. | TAK |
 | `weather` | Blokada uderzeń i zapłonów piorunów na działce. | TAK |

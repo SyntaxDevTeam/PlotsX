@@ -5,6 +5,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import pl.syntaxdevteam.plotsx.PlotsX
+import pl.syntaxdevteam.plotsx.compatibility.openTopInventory
 import pl.syntaxdevteam.plotsx.databases.*
 import pl.syntaxdevteam.plotsx.geometry.ChunkGeometry
 import pl.syntaxdevteam.plotsx.geometry.ChunkPosition
@@ -166,7 +167,7 @@ internal class ChunkExpandGUI(
         if (event.rawSlot == cancelIndex) {
             submitted = true
             player.scheduler.run(plugin, {
-                if (player.openInventory.topInventory !== inventory) return@run
+                if (player.openTopInventory() !== inventory) return@run
                 player.closeInventory()
                 plugin.guiHandler.unregisterGui(player)
             }, null)
@@ -281,7 +282,7 @@ internal class ChunkExpandGUI(
                         player.sendMessage(plugin.messageHandler.stringMessageToComponent(
                             "plots", "chunk_expand_success", mapOf("x" to to.x.toString(), "z" to to.z.toString())))
                         if (plugin.cacheManager.getPlot(plotId) != null) {
-                            if (player.openInventory.topInventory === inventory) {
+                            if (player.openTopInventory() === inventory) {
                                 prepareOffer(player)?.let { renderInventory(player, it) }
                             }
                         }
@@ -297,7 +298,7 @@ internal class ChunkExpandGUI(
                     ExpansionPurchaseService.Result.REVIEW_REQUIRED -> player.sendMessage(plugin.messageHandler.stringMessageToComponent(
                         "error", "chunk_purchase_review", mapOf("operation" to operation.id.toString())))
                 }
-                if (result != ExpansionPurchaseService.Result.SUCCESS && player.openInventory.topInventory === inventory) {
+                if (result != ExpansionPurchaseService.Result.SUCCESS && player.openTopInventory() === inventory) {
                     val current = plugin.cacheManager.getPlot(plotId)
                     if (current != null) {
                         offered = current

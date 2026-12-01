@@ -5,6 +5,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.inventory.ItemStack
 import pl.syntaxdevteam.plotsx.PlotsX
+import pl.syntaxdevteam.plotsx.compatibility.openTopInventory
 import pl.syntaxdevteam.plotsx.databases.ChunkRemovalTransaction
 import pl.syntaxdevteam.plotsx.databases.ExpansionDirection
 import pl.syntaxdevteam.plotsx.databases.Helpers
@@ -169,7 +170,7 @@ internal class ChunkRemoveGUI(
         if (event.rawSlot == cancelIndex) {
             submitted = true
             player.scheduler.run(plugin, {
-                if (player.openInventory.topInventory !== inventory) return@run
+                if (player.openTopInventory() !== inventory) return@run
                 player.closeInventory()
                 plugin.guiHandler.unregisterGui(player)
             }, null)
@@ -216,7 +217,7 @@ internal class ChunkRemoveGUI(
                                     player, fresh, Helpers(plugin).borderDurationSeconds(), 2, 4
                                 )
                             }
-                            if (player.openInventory.topInventory === inventory) {
+                            if (player.openTopInventory() === inventory) {
                                 offered = fresh
                                 renderInventory(player, fresh)
                             }
@@ -232,7 +233,7 @@ internal class ChunkRemoveGUI(
                     ChunkRemovalTransaction.Result.ChunkNotFound -> error(player, "chunk_remove_changed")
                     null -> error(player, "chunk_remove_failed")
                 }
-                if (result !is ChunkRemovalTransaction.Result.Success && player.openInventory.topInventory === inventory) {
+                if (result !is ChunkRemovalTransaction.Result.Success && player.openTopInventory() === inventory) {
                     val fresh = plugin.cacheManager.getPlot(plotId)
                     if (fresh != null && fresh.geometry is ChunkGeometry) {
                         offered = fresh

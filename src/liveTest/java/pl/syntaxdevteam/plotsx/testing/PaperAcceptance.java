@@ -4,15 +4,23 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Arrow;
+import org.bukkit.entity.Enderman;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Skeleton;
+import org.bukkit.entity.Snowman;
+import org.bukkit.entity.Wither;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.*;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityInteractEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
 import pl.syntaxdevteam.plotsx.PlotsX;
@@ -49,11 +57,17 @@ public final class PaperAcceptance extends JavaPlugin {
         getServer().shutdown();
     }
     private Player player(UUID uuid, World world) {
+        PlayerInventory inventory = (PlayerInventory) Proxy.newProxyInstance(getClassLoader(),
+            new Class<?>[]{PlayerInventory.class}, (proxy, method, args) -> switch (method.getName()) {
+                case "getItemInMainHand", "getItemInOffHand" -> new ItemStack(Material.AIR);
+                default -> throw new UnsupportedOperationException(method.getName());
+            });
         return (Player) Proxy.newProxyInstance(getClassLoader(), new Class<?>[]{Player.class}, (proxy, method, args) -> {
             return switch (method.getName()) {
                 case "getUniqueId" -> uuid;
                 case "getName" -> "Acceptance";
                 case "getWorld" -> world;
+                case "getInventory" -> inventory;
                 case "getLocation" -> new Location(world, 0, 64, 0);
                 case "getEffectivePermissions" -> Set.of();
                 case "getGameMode" -> GameMode.SURVIVAL;
@@ -164,6 +178,80 @@ public final class PaperAcceptance extends JavaPlugin {
         return event.useItemInHand();
     }
 
+    private void checkWitherBlockBreak(World world, DatabaseHandler db) {
+        Block inside = world.getBlockAt(-1, 64, -1);
+        Block outside = inside.getRelative(BlockFace.EAST);
+        Wither wither = world.spawn(outside.getLocation().add(0.5, 1, 0.5), Wither.class);
+        try {
+            check(db.updatePlotFlag(1, "block-transform", false), "allow block transformations for Wither test");
+            check(db.updatePlotFlag(1, "explosions", true), "enable explosion protection for Wither test");
+            check(entityBlockChangeDenied(wither, inside, Material.AIR), "explosion protection stops direct Wither breaking across plot edge");
+            check(!entityBlockChangeDenied(wither, outside, Material.AIR), "Wither can break unclaimed blocks");
+
+            check(db.updatePlotFlag(1, "explosions", false), "allow explosions for Wither test");
+            check(!entityBlockChangeDenied(wither, inside, Material.AIR), "Wither can break plot blocks when both flags allow it");
+            check(db.updatePlotFlag(1, "block-transform", true), "enable block transformation protection for Wither test");
+            check(entityBlockChangeDenied(wither, inside, Material.AIR), "block transformation protection also stops direct Wither breaking");
+        } finally {
+            wither.remove();
+            db.updatePlotFlag(1, "block-transform", true);
+            db.updatePlotFlag(1, "explosions", true);
+        }
+    }
+
+    private boolean entityBlockChangeDenied(Entity entity, Block target, Material replacement) {
+        EntityChangeBlockEvent event = new EntityChangeBlockEvent(entity, target, replacement.createBlockData());
+        getServer().getPluginManager().callEvent(event);
+        return event.isCancelled();
+    }
+
+    private void checkOtherMobBlockChanges(World world, DatabaseHandler db) {
+        Block inside = world.getBlockAt(-1, 100, -1);
+        Block outside = inside.getRelative(BlockFace.EAST);
+        Location mobLocation = outside.getLocation().add(0.5, 1, 0.5);
+        Enderman enderman = world.spawn(mobLocation, Enderman.class);
+        Snowman snowman = world.spawn(mobLocation, Snowman.class);
+        Zombie zombie = world.spawn(mobLocation, Zombie.class);
+        try {
+            inside.setType(Material.DIRT);
+            check(entityBlockChangeDenied(enderman, inside, Material.AIR), "Enderman cannot pick up a plot block");
+            inside.setType(Material.AIR);
+            check(entityBlockChangeDenied(enderman, inside, Material.DIRT), "Enderman cannot place a block on a plot");
+            check(!entityBlockChangeDenied(enderman, outside, Material.DIRT), "Enderman can place a block outside the plot");
+            check(snowFormationDenied(snowman, inside), "Snow Golem cannot form snow on a plot by default");
+            check(!snowFormationDenied(snowman, outside), "Snow Golem can form snow outside the plot");
+
+            inside.setType(Material.TURTLE_EGG);
+            outside.setType(Material.TURTLE_EGG);
+            check(turtleEggTrampleDenied(zombie, inside), "a mob cannot trample turtle eggs inside the plot");
+            check(!turtleEggTrampleDenied(zombie, outside), "a mob can trample turtle eggs outside the plot");
+            check(db.updatePlotFlag(1, "block-transform", false), "allow block transformations for mob tests");
+            check(!turtleEggTrampleDenied(zombie, inside), "turtle egg trampling follows block-transform");
+            check(snowFormationDenied(snowman, inside.getRelative(BlockFace.UP)), "iceform-world still blocks Snow Golem snow");
+        } finally {
+            enderman.remove();
+            snowman.remove();
+            zombie.remove();
+            inside.setType(Material.AIR);
+            outside.setType(Material.AIR);
+            db.updatePlotFlag(1, "block-transform", true);
+        }
+    }
+
+    private boolean snowFormationDenied(Snowman snowman, Block target) {
+        var newState = target.getState();
+        newState.setType(Material.SNOW);
+        EntityBlockFormEvent event = new EntityBlockFormEvent(snowman, target, newState);
+        getServer().getPluginManager().callEvent(event);
+        return event.isCancelled();
+    }
+
+    private boolean turtleEggTrampleDenied(Zombie zombie, Block egg) {
+        EntityInteractEvent event = new EntityInteractEvent(zombie, egg);
+        getServer().getPluginManager().callEvent(event);
+        return event.isCancelled();
+    }
+
     private void runChecks() throws Exception {
         PlotsX plugin = (PlotsX) getServer().getPluginManager().getPlugin("PlotsX");
         check(plugin != null && plugin.isEnabled(), "plugin startup and migration");
@@ -215,6 +303,8 @@ public final class PaperAcceptance extends JavaPlugin {
         BlockBreakEvent free = new BlockBreakEvent(outside,visitor); getServer().getPluginManager().callEvent(free);
         check(!free.isCancelled(), "unclaimed hole permits breaking");
         checkBoneMeal(world, member, visitor);
+        checkWitherBlockBreak(world, db);
+        checkOtherMobBlockChanges(world, db);
         Block source = world.getBlockAt(0,64,-1);
         BlockPistonExtendEvent piston = new BlockPistonExtendEvent(source.getRelative(BlockFace.EAST),List.of(source),BlockFace.WEST);
         getServer().getPluginManager().callEvent(piston);

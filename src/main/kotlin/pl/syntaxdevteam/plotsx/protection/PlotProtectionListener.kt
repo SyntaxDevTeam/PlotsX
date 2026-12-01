@@ -46,6 +46,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityPotionEffectEvent
 import org.bukkit.event.entity.EntityExplodeEvent
+import org.bukkit.event.entity.EntityInteractEvent
 import org.bukkit.event.entity.EntityMountEvent
 import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.event.entity.EntityToggleGlideEvent
@@ -219,13 +220,13 @@ class PlotProtectionListener(private val plugin: PlotsX) : Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onPrivateInventoryClick(event: InventoryClickEvent) {
         val player = event.whoClicked as? Player ?: return
-        if (deniedPrivateInventory(player, event.view.topInventory)) event.isCancelled = true
+        if (deniedPrivateInventory(player, event.inventory)) event.isCancelled = true
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onPrivateInventoryDrag(event: org.bukkit.event.inventory.InventoryDragEvent) {
         val player = event.whoClicked as? Player ?: return
-        if (deniedPrivateInventory(player, event.view.topInventory)) event.isCancelled = true
+        if (deniedPrivateInventory(player, event.inventory)) event.isCancelled = true
     }
 
     private fun isPlotParticipant(player: Player, plot: PlotData): Boolean =
@@ -472,20 +473,19 @@ class PlotProtectionListener(private val plugin: PlotsX) : Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onEntityExplode(event: EntityExplodeEvent) {
         event.blockList().removeIf { block ->
-            plotAt(block)?.let {
-                plugin.privateChestManager.getProtection(block, it.id) != null || !isFlagAllowed(it.id, "explosions")
-            } ?: false
+            plotAt(block)?.let { isProtectedFromExplosion(block, it.id) } ?: false
         }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onBlockExplode(event: BlockExplodeEvent) {
         event.blockList().removeIf { block ->
-            plotAt(block)?.let {
-                plugin.privateChestManager.getProtection(block, it.id) != null || !isFlagAllowed(it.id, "explosions")
-            } ?: false
+            plotAt(block)?.let { isProtectedFromExplosion(block, it.id) } ?: false
         }
     }
+
+    private fun isProtectedFromExplosion(block: Block, plotId: Int): Boolean =
+        plugin.privateChestManager.getProtection(block, plotId) != null || !isFlagAllowed(plotId, "explosions")
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onExplosionDamage(event: EntityDamageEvent) {
@@ -560,14 +560,8 @@ class PlotProtectionListener(private val plugin: PlotsX) : Listener {
         }
     }
 
-    /**
-     * Zdarzenie wywoływane, gdy blok zmienia się w inny blok (np. przez grawitację).
-     * Sprawdza, czy gracz ma odpowiednie uprawnienia do zmiany bloków na działce.
-     *
-     * @param event Zdarzenie zmiany bloku.
-     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
-    fun onFallingBlock(event: EntityChangeBlockEvent) {
+    fun onEntityChangeBlock(event: EntityChangeBlockEvent) {
         val loc = event.block.location
         val plot = getPlotAtLocation(loc.world.name, loc.blockX, loc.blockZ) ?: return
         logger.debug("EntityChangeBlockEvent at ${loc.blockX},${loc.blockZ} => plot=${plot.id}")
@@ -595,9 +589,19 @@ class PlotProtectionListener(private val plugin: PlotsX) : Listener {
             return
         }
 
-        if (!isFlagAllowed(plot.id, "block-transform")) {
+        // A hit Wither breaks nearby blocks through this event, outside the explosion handlers.
+        if (!isFlagAllowed(plot.id, "block-transform") ||
+            (event.entityType == EntityType.WITHER && isProtectedFromExplosion(event.block, plot.id))
+        ) {
             event.isCancelled = true
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    fun onEntityTrampleTurtleEgg(event: EntityInteractEvent) {
+        if (event.block.type != Material.TURTLE_EGG) return
+        val plot = plotAt(event.block) ?: return
+        if (!isFlagAllowed(plot.id, "block-transform")) event.isCancelled = true
     }
 
     /**
