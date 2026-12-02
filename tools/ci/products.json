@@ -1,0 +1,14 @@
+[
+  {
+    "id": "plotsx-paper",
+    "project": "plotsx",
+    "plugin": "PlotsX",
+    "platform": "paper",
+    "family": "server",
+    "gradle_project": "",
+    "jar_dir": "build/libs",
+    "archive_base": "PlotsX-Paper",
+    "artifact_base": "PlotsX-Paper",
+    "version_source": "src/main/kotlin/pl/syntaxdevteam/plotsx/compatibility/VersionChecker.kt"
+  }
+]
