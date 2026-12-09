@@ -9,6 +9,7 @@
     "jar_dir": "build/libs",
     "archive_base": "PlotsX-Paper",
     "artifact_base": "PlotsX-Paper",
-    "version_source": "src/main/kotlin/pl/syntaxdevteam/plotsx/compatibility/VersionChecker.kt"
+    "version_source": "src/main/kotlin/pl/syntaxdevteam/plotsx/compatibility/VersionChecker.kt",
+    "permission_catalog": "build/catalog/permissions.json"
   }
 ]
