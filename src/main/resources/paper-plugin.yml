@@ -65,6 +65,144 @@ permissions:
   # Numeric permissions are read dynamically from effective permissions:
   # plotsx.plot.size.<radius> and plotsx.plot.max-area.<blocks>.
   # Assign concrete values in the permission manager; placeholder nodes are not registered.
+  plotsx.plot.max-plots.1:
+    description: "At most 1 plots across all worlds."
+    default: false
+  plotsx.plot.max-plots.3:
+    description: "At most 3 plots across all worlds."
+    default: false
+  plotsx.plot.max-plots.5:
+    description: "At most 5 plots across all worlds."
+    default: false
+  plotsx.plot.max-plots.10:
+    description: "At most 10 plots across all worlds."
+    default: false
+  plotsx.plot.radius.16:
+    description: "Radius of a new plot: 16 blocks."
+    default: false
+  plotsx.plot.radius.24:
+    description: "Radius of a new plot: 24 blocks."
+    default: false
+  plotsx.plot.radius.32:
+    description: "Radius of a new plot: 32 blocks."
+    default: false
+  plotsx.plot.size.32:
+    description: "Largest plot radius: 32 blocks."
+    default: false
+  plotsx.plot.size.64:
+    description: "Largest plot radius: 64 blocks."
+    default: false
+  plotsx.plot.size.96:
+    description: "Largest plot radius: 96 blocks."
+    default: false
+  plotsx.plot.size.128:
+    description: "Largest plot radius: 128 blocks."
+    default: false
+  plotsx.plot.max-area.10000:
+    description: "Combined area of the player's plots: at most 10000 blocks²."
+    default: false
+  plotsx.plot.max-area.16641:
+    description: "Combined area of the player's plots: at most 16641 blocks²."
+    default: false
+  plotsx.plot.max-area.50000:
+    description: "Combined area of the player's plots: at most 50000 blocks²."
+    default: false
+  plotsx.plot.max-area.100000:
+    description: "Combined area of the player's plots: at most 100000 blocks²."
+    default: false
+  plotsx.plot.max-chunks-per-plot.16:
+    description: "At most 16 chunks in one chunk plot."
+    default: false
+  plotsx.plot.max-chunks-per-plot.32:
+    description: "At most 32 chunks in one chunk plot."
+    default: false
+  plotsx.plot.max-chunks-per-plot.64:
+    description: "At most 64 chunks in one chunk plot."
+    default: false
+  plotsx.plot.max-chunks.32:
+    description: "At most 32 chunks owned across all worlds."
+    default: false
+  plotsx.plot.max-chunks.64:
+    description: "At most 64 chunks owned across all worlds."
+    default: false
+  plotsx.plot.max-chunks.128:
+    description: "At most 128 chunks owned across all worlds."
+    default: false
+  plotsx.flag.build:
+    description: "Edit the build flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.pvp:
+    description: "Edit the pvp flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.chest:
+    description: "Edit the chest flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.lever:
+    description: "Edit the lever flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.button:
+    description: "Edit the button flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.door:
+    description: "Edit the door flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.minecart:
+    description: "Edit the minecart flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.redstone:
+    description: "Edit the redstone flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.pistons:
+    description: "Edit the pistons flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.utility:
+    description: "Edit the utility flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.passives:
+    description: "Edit the passives flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.flow:
+    description: "Edit the flow flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.fire:
+    description: "Edit the fire flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.teleport:
+    description: "Edit the teleport flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.effects:
+    description: "Edit the effects flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.fall:
+    description: "Edit the fall flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.explosions:
+    description: "Edit the explosions flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.decorations:
+    description: "Edit the decorations flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.projectiles:
+    description: "Edit the projectiles flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.fishing:
+    description: "Edit the fishing flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.elytra:
+    description: "Edit the elytra flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.weather:
+    description: "Edit the weather flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.crafting:
+    description: "Edit the crafting flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.enchanting:
+    description: "Edit the enchanting flag on plots (the ceiling for plot roles)."
+    default: false
+  plotsx.flag.flight:
+    description: "Edit the flight flag on plots (the ceiling for plot roles)."
+    default: false
 
 dependencies:
   server:

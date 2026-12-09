@@ -15,6 +15,8 @@ plugins {
 permissionCatalog {
     pluginName.set("PlotsX")
     namespace.set("plotsx")
+    // roles.yml roles as plotsx.role.<role> (SyntaxCore RoleBundles); the templates are the default roles.yml
+    roleBundles.set(true)
 }
 
 group = "pl.syntaxdevteam"

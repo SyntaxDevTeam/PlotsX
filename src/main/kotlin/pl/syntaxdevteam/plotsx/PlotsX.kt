@@ -98,6 +98,9 @@ class PlotsX : JavaPlugin() {
         }
     }
 
+    /** roles.yml roles as plotsx.role.<role> (SyntaxCore role bundles); null while disabled. */
+    private var roleBundles: pl.syntaxdevteam.core.permission.RoleBundles? = null
+
     override fun onEnable() {
         stopping.set(false)
         ownershipTransfers.open()
@@ -123,6 +126,7 @@ class PlotsX : JavaPlugin() {
             org.bukkit.plugin.ServicePriority.Normal,
         )
         server.pluginManager.registerEvents(service, this)
+        roleBundles = pl.syntaxdevteam.core.permission.RoleBundles(this, "plotsx").also { it.start() }
         versionChecker.checkAndLog()
     }
 
@@ -132,6 +136,8 @@ class PlotsX : JavaPlugin() {
         if (!stopping.compareAndSet(false, true)) return
 
         server.servicesManager.unregisterAll(this)
+        roleBundles?.close()
+        roleBundles = null
         ownershipTransfers.close()
         apiImplementation?.close()
         apiImplementation = null
@@ -167,6 +173,7 @@ class PlotsX : JavaPlugin() {
         val candidate = pl.syntaxdevteam.plotsx.common.YamlFiles.read(File(dataFolder, "config.yml"))
         require(validateClaimConfig(candidate) == claimMode) { "Changing plots.claiming.mode requires a server restart" }
         configHandler.verifyAndUpdateConfig()
+        roleBundles?.reload()
         if (::borderVisualizer.isInitialized) borderVisualizer.close()
 
         schedulerAdapter.runAsync(Runnable {
