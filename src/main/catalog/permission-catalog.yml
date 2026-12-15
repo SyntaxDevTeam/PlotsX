@@ -1,0 +1,98 @@
+# Permission catalog metadata for the role generator on SyntaxDevTeam.pl.
+# Permissions, their `default` and English descriptions come from src/main/resources/paper-plugin.yml
+# (the one source). This file adds categories, Polish descriptions, ready roles and `patterns` for
+# the nodes the code reads at run time (rank limits, flag editing). `./gradlew check` fails when the
+# two disagree or the code checks a node that is neither declared nor covered by a pattern.
+# Format: https://github.com/SyntaxDevTeam/sdt-gradle-plugins (permission-catalog).
+
+categories:
+  - id: plots
+    name: { pl: Działki, en: Plots }
+  - id: limits
+    name: { pl: Limity rangi, en: Rank limits }
+  - id: flags
+    name: { pl: Edycja flag, en: Flag editing }
+  - id: admin
+    name: { pl: Administracja, en: Administration }
+
+permissions:
+  plotsx.cmd.claim:
+    category: plots
+    pl: Pozwala założyć działkę komendą /claim.
+  plotsx.cmd.plot:
+    category: plots
+    pl: Pozwala otwierać panel działki i zarządzać jej członkami.
+  plotsx.cmd.unclaim:
+    category: plots
+    pl: Pozwala usunąć własną działkę komendą /unclaim.
+  plotsx.cmd.privatechest:
+    category: plots
+    pl: Pozwala zarządzać prywatnymi skrzyniami (/privatechest, /pchest).
+  plotsx.plot.expand:
+    category: plots
+    pl: Pozwala powiększać własną działkę w panelu.
+  plotsx.plot.visit:
+    category: plots
+    pl: Zarezerwowane dla odwiedzin działek; obecnie nic nie sprawdza.
+  plotsx.plot.info:
+    category: plots
+    pl: Zarezerwowane dla informacji o działce; obecnie nic nie sprawdza.
+  plotsx.cmd.ptx:
+    category: admin
+    pl: Pełny dostęp do /ptx i /plotsx (przeładowanie, eksport i import bazy).
+  plotsx.admin.manage:
+    category: admin
+    pl: Pozwala zarządzać każdą działką (/plot admin) – członkowie, role, uprawnienia, właściciel.
+  plotsx.admin.bypass:
+    category: admin
+    pl: Omija ochronę działek i prywatnych skrzyń oraz limity promienia i powierzchni.
+  plotsx.owner:
+    category: admin
+    pl: Szeroki dostęp administracyjny z omijaniem ochrony (to nie znacznik właściciela działki).
+
+# Read at run time from the player's effective permissions; the highest value wins, without one
+# the config value is used. Any other number works on the server too.
+patterns:
+  plotsx.plot.max-plots.<n>:
+    category: limits
+    pl: "Najwyżej <n> działek na wszystkich światach."
+    values: { n: ["1", "3", "5", "10"] }
+  plotsx.plot.radius.<n>:
+    category: limits
+    pl: "Promień nowej działki: <n> bloków."
+    values: { n: ["16", "24", "32"] }
+  plotsx.plot.size.<n>:
+    category: limits
+    pl: "Największy promień działki: <n> bloków."
+    values: { n: ["32", "64", "96", "128"] }
+  plotsx.plot.max-area.<n>:
+    category: limits
+    pl: "Łączna powierzchnia działek gracza: najwyżej <n> bloków²."
+    values: { n: ["10000", "16641", "50000", "100000"] }
+  plotsx.plot.max-chunks-per-plot.<n>:
+    category: limits
+    pl: "Najwyżej <n> chunków w jednej działce chunkowej."
+    values: { n: ["16", "32", "64"] }
+  plotsx.plot.max-chunks.<n>:
+    category: limits
+    pl: "Najwyżej <n> chunków łącznie na wszystkich światach."
+    values: { n: ["32", "64", "128"] }
+  # PlotFlagRegistry; plotsx.flag.* covers all flags, an explicit node wins over it.
+  plotsx.flag.<flag>:
+    category: flags
+    pl: "Pozwala edytować flagę <flag> na działkach (górna granica dla ról działki)."
+    values:
+      flag: [build, pvp, chest, lever, button, door, minecart, redstone, pistons, utility, passives, flow, fire,
+             teleport, effects, fall, explosions, decorations, projectiles, fishing, elytra, weather, crafting,
+             enchanting, flight]
+
+templates:
+  - name: player
+    include: []
+    permissions: [plotsx.cmd.claim, plotsx.cmd.plot, plotsx.cmd.unclaim, plotsx.cmd.privatechest, plotsx.plot.expand, plotsx.flag.*]
+  - name: vip
+    include: [player]
+    permissions: [plotsx.plot.max-plots.10, plotsx.plot.radius.24, plotsx.plot.size.96, plotsx.plot.max-area.100000]
+  - name: admin
+    include: [vip]
+    permissions: [plotsx.cmd.ptx, plotsx.admin.manage, plotsx.admin.bypass]

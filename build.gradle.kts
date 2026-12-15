@@ -7,7 +7,16 @@ plugins {
     alias(libs.plugins.shadow)
     alias(libs.plugins.run.paper)
     alias(libs.plugins.plugin.deployer)
+    alias(libs.plugins.permission.catalog)
     `maven-publish`
+}
+
+// Permission catalog for the role generator on SyntaxDevTeam.pl; paper-plugin.yml is the one source.
+permissionCatalog {
+    pluginName.set("PlotsX")
+    namespace.set("plotsx")
+    // roles.yml roles as plotsx.role.<role> (SyntaxCore RoleBundles); the templates are the default roles.yml
+    roleBundles.set(true)
 }
 
 group = "pl.syntaxdevteam"
