@@ -507,24 +507,25 @@ class PlotProtectionListener(private val plugin: PlotsX) : Listener {
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    fun onHangingBreakByEntity(event: HangingBreakByEntityEvent) {
-        val player = when (val remover = event.remover) {
+    fun onHangingBreak(event: HangingBreakEvent) {
+        val plot = plotAt(event.entity) ?: return
+        // Paper can break a frame in an explosion without dealing ordinary entity damage.
+        if (event.cause == HangingBreakEvent.RemoveCause.EXPLOSION && !isFlagAllowed(plot.id, "explosions")) {
+            event.isCancelled = true
+            return
+        }
+
+        val player = when (val remover = (event as? HangingBreakByEntityEvent)?.remover) {
             is Player -> remover
             is Projectile -> projectilePlayer(remover)
             else -> null
-        } ?: return
-        val plot = plotAt(event.entity) ?: return
-        if (!hasPlotPermission(player, plot, "decorations")) {
+        }
+        if (player == null) {
+            if (!isFlagAllowed(plot.id, "decorations")) event.isCancelled = true
+        } else if (!hasPlotPermission(player, plot, "decorations")) {
             event.isCancelled = true
             player.sendMessage(message.stringMessageToComponent("flags", "decorations.not_allowed"))
         }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    fun onHangingBreak(event: HangingBreakEvent) {
-        if (event is HangingBreakByEntityEvent) return
-        val plot = plotAt(event.entity) ?: return
-        if (!isFlagAllowed(plot.id, "decorations")) event.isCancelled = true
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

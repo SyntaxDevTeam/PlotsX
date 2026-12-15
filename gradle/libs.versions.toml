@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.5.0-RC"
+kotlin = "2.5.0"
 shadow = "9.6.1"
 run-paper = "3.1.0"
 plugin-deployer = "1.0.6-R0.2-SNAPSHOT"

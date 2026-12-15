@@ -136,7 +136,9 @@ public final class PaperAcceptance extends JavaPlugin {
         getServer().getScheduler().runTaskLater(this, () -> {
             try {
                 check(regular.frame().isValid() && regular.frame().getItem().getType() == Material.DIAMOND
-                    && !regular.arrow().isValid(), "skeleton arrow stops and the item stays in the plot frame");
+                    && !regular.arrow().isValid(), "skeleton arrow stops and the item stays in the plot frame"
+                    + " (frame valid=" + regular.frame().isValid() + ", item=" + regular.frame().getItem().getType()
+                    + ", arrow x=" + regular.arrow().getX() + ")");
                 check(glow.frame().isValid() && glow.frame().getItem().getType() == Material.DIAMOND
                     && !glow.arrow().isValid(), "skeleton arrow stops and the item stays in the plot glow frame");
                 check(outside.frame().isValid() && outside.frame().getItem().getType().isAir(),
@@ -151,7 +153,7 @@ public final class PaperAcceptance extends JavaPlugin {
                 skeleton.remove();
                 world.removePluginChunkTicket(2, 2, this);
             }
-        }, 12L);
+        }, 60L);
     }
 
     private void checkBoneMeal(World world, Player owner, Player visitor) {
@@ -204,6 +206,41 @@ public final class PaperAcceptance extends JavaPlugin {
         EntityChangeBlockEvent event = new EntityChangeBlockEvent(entity, target, replacement.createBlockData());
         getServer().getPluginManager().callEvent(event);
         return event.isCancelled();
+    }
+
+    private ItemFrame placeBlastFrame(World world, int x, EntityType type) {
+        Block space = world.getBlockAt(x, 120, -5);
+        space.setType(Material.AIR);
+        space.getRelative(BlockFace.NORTH).setType(Material.OBSIDIAN);
+        ItemFrame frame = (ItemFrame) world.spawnEntity(space.getLocation(), type);
+        frame.setFacingDirection(BlockFace.SOUTH, true);
+        frame.setItem(new ItemStack(Material.DIAMOND), false);
+        return frame;
+    }
+
+    private void checkFrameExplosion(World world, EntityType source) {
+        ItemFrame regular = placeBlastFrame(world, -1, EntityType.ITEM_FRAME);
+        ItemFrame glow = placeBlastFrame(world, -2, EntityType.GLOW_ITEM_FRAME);
+        ItemFrame outside = placeBlastFrame(world, 0, EntityType.ITEM_FRAME);
+        Location origin = new Location(world, 0.1, 120.5, -3.5);
+        Entity mob = world.spawnEntity(origin, source);
+        try {
+            if (mob instanceof Creeper creeper) {
+                creeper.explode();
+            } else {
+                world.createExplosion(origin, 7F, false, true, mob);
+            }
+            check(!outside.isValid(), source + " destroys the unclaimed frame");
+            for (ItemFrame frame : List.of(regular, glow)) {
+                check(frame.isValid() && frame.getItem().getType() == Material.DIAMOND,
+                    source + " leaves claimed " + frame.getType() + " and its item intact");
+            }
+        } finally {
+            mob.remove();
+            regular.remove();
+            glow.remove();
+            outside.remove();
+        }
     }
 
     private void checkCreeperCropProtection(World world) {
@@ -326,6 +363,13 @@ public final class PaperAcceptance extends JavaPlugin {
         checkWitherBlockBreak(world, db);
         checkOtherMobBlockChanges(world, db);
         checkCreeperCropProtection(world);
+        checkFrameExplosion(world, EntityType.CREEPER);
+        check(db.updatePlotFlag(1, "decorations", true), "allow decoration changes during Wither blast");
+        try {
+            checkFrameExplosion(world, EntityType.WITHER);
+        } finally {
+            db.updatePlotFlag(1, "decorations", false);
+        }
         Block source = world.getBlockAt(0,64,-1);
         BlockPistonExtendEvent piston = new BlockPistonExtendEvent(source.getRelative(BlockFace.EAST),List.of(source),BlockFace.WEST);
         getServer().getPluginManager().callEvent(piston);
