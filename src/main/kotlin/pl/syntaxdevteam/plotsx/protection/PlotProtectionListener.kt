@@ -70,7 +70,6 @@ import org.bukkit.event.player.PlayerInteractEvent
 import org.bukkit.event.player.PlayerItemConsumeEvent
 import org.bukkit.event.player.PlayerDropItemEvent
 import org.bukkit.event.player.PlayerFishEvent
-import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerMoveEvent
 import org.bukkit.event.player.PlayerPortalEvent
 import org.bukkit.event.player.PlayerTeleportEvent
@@ -107,17 +106,6 @@ class PlotProtectionListener(private val plugin: PlotsX) : Listener {
     private val containerEntities: Set<EntityType> by lazy { PlotCompat.loadContainerEntities() }
     private val spawnerBlocks: Set<Material> by lazy { PlotCompat.loadContainerSpawner() }
 
-    @EventHandler
-    fun onJoin(event: PlayerJoinEvent) {
-        if (PermissionChecker.isAuthor(event.player.uniqueId)) {
-            event.player.sendMessage(
-                plugin.messageHandler
-                    .formatRichTextToComponent(
-                        plugin.messageHandler.getPrefix() + " <green>Witaj, <b>WieszczY!</b> Ten serwer używa Twojego pluginu! :)"
-                    )
-            )
-        }
-    }
 
     /**
      * Sprawdza, czy dany blok znajduje się w obrębie działki.

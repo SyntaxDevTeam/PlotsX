@@ -2,14 +2,12 @@ package pl.syntaxdevteam.plotsx.permissions
 
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import java.util.UUID
 
 /**
  * Centralny obiekt do sprawdzania uprawnień gracza w pluginie PlotsX.
  * Uwzględnia operatorów (OP) oraz standardowe node'y permissions.
  */
 object PermissionChecker {
-    private val AUTHOR_UUID: UUID = UUID.fromString("248e508c-28de-4a8f-a284-2c73cf917d15")
 
     /**
      * Lista wszystkich dostępnych uprawnień w pluginie PlotsX.
@@ -52,16 +50,7 @@ object PermissionChecker {
         return player.hasPermission(key.node)
     }
 
-    fun isAuthor(uuid: UUID): Boolean {
-        return uuid == AUTHOR_UUID
-    }
 
-    fun hasWithBypass(player: CommandSender, key: PermissionKey): Boolean {
-        if (player !is Player) return true
-        if (player.uniqueId == AUTHOR_UUID) return true
-        if (player.isOp) return true
-        return canBypassPlots(player) || has(player, key)
-    }
     /**
      * Czytelne nazwy uprawnień do komunikatów lub logów.
      */
